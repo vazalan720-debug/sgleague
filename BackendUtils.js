@@ -2928,10 +2928,10 @@ class TournamentXController {
       id: 1,
       type: 1,
       isEnabled: true,
-      minVersion: "0.64",
+      minVersion: "0.56",
       startTime: new Date(),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
-      nameKey: "BD 1V1 (.gg/sgnexty)",
+      nameKey: "BD 1V1 (.gg/sgleague)",
       descriptionKey: "(.gg/sgnexty) - Compete in free-for-all matches, be the last one standing to win!",
       listItemBackgroundImage: "STPBlockDash_Background_Image_Tournaments_Card",
       detailsPanelBackgroundImage: "STPBlockDash_Background_Image_Tournaments",
@@ -2995,11 +2995,11 @@ colourData: {
       id: 2,
       type: 1,
       isEnabled: true,
-      minVersion: "0.64",
+      minVersion: "0.56",
       startTime: new Date(),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
-      nameKey: "BD 1V1 (.gg/sgnexty)",
-      descriptionKey: "(.gg/sgnexty) - Fast 1v1 duels. Pure skill. Only victory.",
+      nameKey: "BD 1V1 (.gg/sgleague)",
+      descriptionKey: "(.gg/sgleague) - Fast 1v1 duels. Pure skill. Only victory.",
       listItemBackgroundImage: "Punchapalooza_Background_Image_Tournaments_Card",
       detailsPanelBackgroundImage: "Punchapalooza_Background_Image_Tournaments",
 prizeBannerColour: "#00ff00",
@@ -3070,11 +3070,11 @@ colourData: {
       id: 54,
       type: 1,
       isEnabled: true,
-      minVersion: "0.64",
+      minVersion: "0.56",
       startTime: new Date(),
       endTime: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000),
-      nameKey: "BD 1V1 (.gg/sgnexty)",
-      descriptionKey: "(.gg/sgnexty) - Win, Farps and be the best",
+      nameKey: "BD 1V1 (.gg/sgleague)",
+      descriptionKey: "(.gg/sgleague) - Win, Farps and be the best",
       listItemBackgroundImage: "IceSki_Background_Image_Tournaments_Card",
       detailsPanelBackgroundImage: "IceSki_Background_Image_Tournaments",
 prizeBannerColour: "#00ff00",
@@ -3231,24 +3231,24 @@ colourData: {
       const tournament = TournamentXController.tournaments.find(t => t.id === tournamentId);
 
       if (!tournament) {
-        Console.log("Boss", `Tournament not found: ${tournamentId}`);
+        Console.log("League", `Tournament not found: ${tournamentId}`);
         return res.status(404).json({ message: "torneio nao encontrado" });
       }
       if (!tournament.isEnabled) {
-        Console.log("Boss", `Tournament disabled: ${tournamentId}`);
+        Console.log("League", `Tournament disabled: ${tournamentId}`);
         return res.status(400).json({ message: "torneio desativado" });
       }
 
       const now = new Date();
       if (now < tournament.startTime || now > tournament.endTime) {
-        Console.log("Boss", `Tournament not active: ${tournamentId}`);
+        Console.log("League", `Tournament not active: ${tournamentId}`);
         return res.status(400).json({ message: "torneio nao esta ativo no momento" });
       }
 
       if (tournament.entryCurrencyCost > 0) {
         const userBalance = UserModel.getBalanceAmount(user, tournament.entryCurrencyType);
         if (userBalance < tournament.entryCurrencyCost) {
-          Console.log("Boss", `Insufficient balance for user ${user.username} to join tournament ${tournamentId}`);
+          Console.log("League", `Insufficient balance for user ${user.username} to join tournament ${tournamentId}`);
           return res.status(400).json({
             message: `saldo insuficiente de ${tournament.entryCurrencyType}`
           });
@@ -3307,13 +3307,13 @@ colourData: {
 
       const encryptedEntry = TournamentXController.generateEncryptedEntry(updatedParty, user);
 
-      Console.log("Boss", `User ${user.username} is joining tournament ${tournamentId} in party ${availableParty.partyId}`);
+      Console.log("League", `User ${user.username} is joining tournament ${tournamentId} in party ${availableParty.partyId}`);
       const response = {
         entryToken: tournamentId + Date.now().toString() + Math.floor(1000, 9999).toString(),
         MatchmakerTag: availableParty.partyId,
         requestId: user.stumbleId
       };
-     Console.log("Boss", `User ${user.username} joined tournament ${tournamentId} in party ${availableParty.partyId}`);
+     Console.log("League", `User ${user.username} joined tournament ${tournamentId} in party ${availableParty.partyId}`);
       res.status(200).json(response);
     } catch (err) {
       console.error(err);
@@ -3339,7 +3339,7 @@ colourData: {
       if (tournament && tournament.entryCurrencyCost > 0) {
         await UserModel.addBalance(user.deviceId, tournament.entryCurrencyType, tournament.entryCurrencyCost);
       }
-      Console.log("Boss", `User ${user.username} left tournament ${tournamentId}`);
+      Console.log("League", `User ${user.username} left tournament ${tournamentId}`);
       res.status(200).json({ message: "left" });
     } catch (err) {
       Console.error(err);
@@ -3656,7 +3656,7 @@ static async getSeasonProgress(req, res) {
       });
 
       if (!party) {
-        Console.log("Boss", `User ${user.username} is not in any party for tournament ${tournamentId}`);
+        Console.log("League", `User ${user.username} is not in any party for tournament ${tournamentId}`);
         return res.status(404).json({ message: "nao esta em nenhuma partida" });
       }
 
