@@ -136,7 +136,7 @@ class Database {
           id: 1,
           type: 1,
           isEnabled: true,
-          minVersion: "0.50",
+          minVersion: "0.56",
           startTime: new Date("2025-07-24T10:00:00Z"),
           endTime: new Date("2025-08-07T10:00:00Z"),
           nameKey: "BD 1V1 (.gg/sgleague)",
@@ -313,7 +313,7 @@ class UserModel {
   static async create(ip, deviceId, platformData = {}) {
   const now = new Date();
   const userId = Math.floor(Math.random() * 999);
-  const username = `.gg/sgking<color=yellow><sup>#${userId}`;
+  const username = `ClientLeague<color=blue><sup>#${userId}`;
   
   let ipCountry = 'US';
   let ipRegion = 'NA';
@@ -4646,8 +4646,8 @@ class InventoryController {
 
 class CreatorCodeController {
   static creatorCodes = [
-    { creatorCode: "muichiros", creatorName: "muichiros", reward: 1000 },
-    { creatorCode: "Crazzy", creatorName: "Crazzy", reward: 1000 },
+    { creatorCode: "911", creatorName: "911", reward: 1000 },
+    { creatorCode: "911x", creatorName: "911x", reward: 1000 },
   ];
 
   static async support(req, res) {
@@ -4769,7 +4769,7 @@ async function OnlineCheck(req, res) {
   res.status(200).send("OK");
 }
 async function getAppId(req, res) {
-  const appId = "3e8a970f-12be-41fc-b8d0-93c657234f85";
+  const appId = "ad88dc9f-330f-482d-8232-34def57c076b";
   const encryptionKey = crypto.createHash('sha256').update("Qz8gC5xK1nVZpb3AeTf6wDqMb2JLhY9R").digest();
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv('aes-256-cbc', encryptionKey, iv);
