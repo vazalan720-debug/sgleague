@@ -21,18 +21,45 @@ async function generatePhotonJwt(user) {
   });
 }
 
+function collectTokenCandidates(req) {
+  const candidates = [];
+  const push = (v) => { if (typeof v === 'string' && v.length > 10) candidates.push(v); };
+
+  push(req.headers.authorization);
+  if (req.query && typeof req.query === 'object') {
+    for (const v of Object.values(req.query)) push(v);
+  }
+  if (req.body && typeof req.body === 'object') {
+    for (const v of Object.values(req.body)) push(v);
+  } else if (typeof req.body === 'string') {
+    try {
+      const parsed = JSON.parse(req.body);
+      if (parsed && typeof parsed === 'object') {
+        for (const v of Object.values(parsed)) push(v);
+      }
+    } catch { }
+  }
+  return candidates;
+}
+
 async function VerifyPhoton(req, res, next) {
   try {
-    const token = req.headers.authorization || req.query.token || (req.body && req.body.token);
-    if (!token) {
+    const candidates = collectTokenCandidates(req);
+    if (candidates.length === 0) {
+      Console.warn('VerifyPhoton', 'No token received. body=', JSON.stringify(req.body).slice(0, 300), 'query=', JSON.stringify(req.query));
       return res.json({ ResultCode: -1, Message: "Authorization header missing" });
     }
 
     const secret = process.env.Salt;
-    let decoded;
-    try {
-      decoded = jwt.verify(token, secret);
-    } catch (err) {
+    let decoded = null;
+    for (const candidate of candidates) {
+      try {
+        decoded = jwt.verify(candidate, secret);
+        break;
+      } catch { }
+    }
+    if (!decoded) {
+      Console.warn('VerifyPhoton', 'All token candidates failed verification. count=', candidates.length);
       return res.json({ ResultCode: -1, Message: "Invalid token" });
     }
 
