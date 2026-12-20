@@ -44,6 +44,7 @@ function collectTokenCandidates(req) {
 
 async function VerifyPhoton(req, res, next) {
   try {
+    Console.log('VerifyPhoton', 'HIT', req.method, 'query=', JSON.stringify(req.query), 'body=', JSON.stringify(req.body).slice(0, 200), 'auth=', req.headers.authorization ? 'yes' : 'no');
     const candidates = collectTokenCandidates(req);
     if (candidates.length === 0) {
       Console.warn('VerifyPhoton', 'No token received. body=', JSON.stringify(req.body).slice(0, 300), 'query=', JSON.stringify(req.query));
