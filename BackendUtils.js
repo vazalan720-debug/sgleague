@@ -617,7 +617,7 @@ class UserModel {
     const authHeader = req.headers.authorization;
     req.user = null;
 
-    if (req.path == "/user/login" || req.path == "/user/config" || req.path == "/photon/get") {
+    if (req.path == "/user/login" || req.path == "/user/config" || req.path == "/photon/get" || req.path == "/photon/auth") {
       return next();
     }
    
@@ -713,29 +713,33 @@ async function generatePhotonJwt(user) {
 
 
 
-async function VerifyPhoton(req, res, user) {
+async function VerifyPhoton(req, res, next) {
   try {
-    const tokenFromHeader = req.headers.authorization;
-    if (!tokenFromHeader) {
+    const token = req.headers.authorization || req.query.token || (req.body && req.body.token);
+    if (!token) {
       return res.json({ ResultCode: -1, Message: "Authorization header missing" });
     }
 
+    const secret = process.env.Salt;
+    let decoded;
     try {
-      const secret = process.env.Salt;
-      const decoded = jwt.verify(tokenFromHeader, secret);
-      
-      if (decoded.stumbleId !== user.stumbleId || 
-          decoded.deviceId !== user.deviceId || 
-          decoded.username !== user.username) {
-        return res.json({ ResultCode: -1, Message: "Token validation failed" });
-      }
-
-      return res.json({ ResultCode: 1, UserId: tokenFromHeader });
+      decoded = jwt.verify(token, secret);
     } catch (err) {
       return res.json({ ResultCode: -1, Message: "Invalid token" });
     }
+
+    const user = await UserModel.findByStumbleId(decoded.stumbleId);
+    if (!user) {
+      return res.json({ ResultCode: -1, Message: "User not found" });
+    }
+
+    if (user.isBanned) {
+      return res.json({ ResultCode: -1, Message: "User banned" });
+    }
+
+    return res.json({ ResultCode: 1, UserId: decoded.stumbleId });
   } catch (err) {
-    Console.error("VerifyPhoon", "Error:", err);
+    Console.error("VerifyPhoton", "Error:", err);
     return res.status(500).json({ ResultCode: -1, Message: "Internal server error" });
   }
 }
