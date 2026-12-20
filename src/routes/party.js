@@ -1,5 +1,4 @@
-const Console = require("./ConsoleUtils");
-const { SendDiscordEmbed } = require("./DiscordUtils");
+const { Console } = require('../logger');
 
 function handlePartyUpdate(req, res) {
   try {
@@ -19,16 +18,16 @@ function handlePartyUpdate(req, res) {
     } = req.body || {};
 
     if (!action || !username || !id)
-      return res.status(400).send("missing something");
+      return res.status(400).send('missing something');
 
     let msg = `${username} (${id}) ${
-      action === "create"
-        ? "created"
-        : action === "start"
-        ? "started"
-        : action === "finish"
-        ? "finished"
-        : "joined"
+      action === 'create'
+        ? 'created'
+        : action === 'start'
+        ? 'started'
+        : action === 'finish'
+        ? 'finished'
+        : 'joined'
     } a party`;
 
     const info = [];
@@ -42,20 +41,20 @@ function handlePartyUpdate(req, res) {
     if (analyticsId) info.push(`AnalyticsId: ${analyticsId}`);
 
     if (props) {
-      let formattedProps = "";
+      let formattedProps = '';
 
-      if (typeof props === "string") {
+      if (typeof props === 'string') {
         let clean = props
-          .replace(/\(System\.[^)]+\)/g, "")
-          .replace(/System\.[A-Za-z0-9_.]+/g, "")
-          .replace(/[{}]/g, "")
-          .replace(/\s+/g, " ")
+          .replace(/\(System\.[^)]+\)/g, '')
+          .replace(/System\.[A-Za-z0-9_.]+/g, '')
+          .replace(/[{}]/g, '')
+          .replace(/\s+/g, ' ')
           .trim();
 
-        const pairs = clean.split(",").map((p) => p.trim());
+        const pairs = clean.split(',').map((p) => p.trim());
         const cleaned = pairs
           .map((pair) => {
-            const [key, value] = pair.split("=");
+            const [key, value] = pair.split('=');
             if (!key || value === undefined) return null;
             return `${key.trim()} = ${value.trim()}`;
           })
@@ -63,28 +62,28 @@ function handlePartyUpdate(req, res) {
 
         formattedProps = cleaned
           .sort((a, b) => a.localeCompare(b))
-          .join(", ");
-      } else if (typeof props === "object") {
+          .join(', ');
+      } else if (typeof props === 'object') {
         formattedProps = Object.entries(props)
           .map(([k, v]) => {
-            if (Array.isArray(v)) return `${k} = [${v.join(", ")}]`;
-            if (typeof v === "object" && v !== null)
+            if (Array.isArray(v)) return `${k} = [${v.join(', ')}]`;
+            if (typeof v === 'object' && v !== null)
               return `${k} = ${JSON.stringify(v)}`;
             return `${k} = ${v}`;
           })
           .sort((a, b) => a.localeCompare(b))
-          .join(", ");
+          .join(', ');
       }
 
-      if (formattedProps) info.push(`Props:\n  { ${formattedProps.replace(/, /g, ",\n    ")} }`);
+      if (formattedProps) info.push(`Props:\n  { ${formattedProps.replace(/, /g, ',\n    ')} }`);
     }
 
-    msg += " | " + info.join(",\n  ");
-    Console.rooms("BeastRooms", msg);
-    res.status(200).send("OK");
+    msg += ' | ' + info.join(',\n  ');
+    Console.rooms('BeastRooms', msg);
+    res.status(200).send('OK');
   } catch (err) {
-    Console.error("BeastRooms", "Error handling party update:", err);
-    res.status(400).send("invalid json");
+    Console.error('BeastRooms', 'Error handling party update:', err);
+    res.status(400).send('invalid json');
   }
 }
 

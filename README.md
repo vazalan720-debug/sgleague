@@ -1,89 +1,57 @@
-# Bot Discord com MongoDB
+# The Best Backend SG
 
-Bot Discord que gerencia usernames de usuários no MongoDB.
+Backend para servidor privado de Stumble Guys (Stumble League 0.56+).
 
-## 🚀 Instalação
+## Stack
 
-1. **Instale as dependências:**
+- Node.js + Express
+- MongoDB
+- JWT (Photon custom auth)
+
+## Estrutura
+
+```
+src/
+  index.js               # Entry point — rotas e bootstrap
+  config.js              # Configuração central (env, nome, porta)
+  logger.js              # Logger colorido
+  data/shared.js         # shared.json (config do jogo)
+  utils/crypto.js        # CryptoUtils (encrypt/decrypt/JWT/hash)
+  database.js            # Conexão MongoDB + Database
+  models/user.js         # UserModel
+  middleware/
+    auth.js              # authenticate (header auth do jogo)
+    errors.js            # error handler global
+  services/photon.js     # Photon JWT auth + getAppId
+  controllers/           # Um arquivo por domínio
+  handlers/misc.js       # sendShared, sendADM, OnlineCheck
+  routes/party.js        # /party/update
+shared.json              # Dados do jogo (loja, missões, etc)
+```
+
+## Setup
+
 ```bash
 npm install
+cp .env.example .env   # preencher variáveis
+npm start              # node src/index.js
 ```
 
-2. **Configure as variáveis de ambiente no arquivo `.env`:**
-```
-DISCORD_TOKEN=seu_token_discord_aqui
-MONGODB_URI=sua_uri_mongodb_aqui
-```
+## Variáveis de ambiente
 
-### Como obter o Token do Discord:
-1. Acesse [Discord Developer Portal](https://discord.com/developers/applications)
-2. Crie uma nova aplicação
-3. Vá em "Bot" e clique em "Add Bot"
-4. Copie o token em "TOKEN"
-5. Ative as "Gateway Intents" necessárias
+| Variável | Uso |
+|---|---|
+| `PORT` | Porta do servidor (default 8080) |
+| `mongoUri` | Connection string do MongoDB |
+| `Salt` | Secret do JWT Photon + encrypt |
+| `LoginSalt` | Hash de login |
+| `SharedSalt` | Hash do shared data |
+| `version` | Versão exibida no boot |
 
-### Como obter a URI do MongoDB:
-1. Acesse [MongoDB Atlas](https://cloud.mongodb.com)
-2. Vá em "Databases" → "Connect"
-3. Escolha "Drivers" e copie a connection string
-4. Substitua `<password>` pela sua senha
+## Endpoints principais
 
-## 📝 Comandos
-
-### `/setusername id`
-Busca um usuário pelo ID no MongoDB e altera seu username.
-
-**Opções:**
-- `user_id` (obrigatório): ID do usuário no MongoDB
-- `novo_username` (obrigatório): Novo username
-
-**Exemplo:**
-```
-/setusername id user_id:123456 novo_username:NovoNome
-```
-
-### `/setusername username`
-Busca um usuário pelo username atual e altera para um novo.
-
-**Opções:**
-- `username_atual` (obrigatório): Username atual do usuário
-- `novo_username` (obrigatório): Novo username
-
-**Exemplo:**
-```
-/setusername username username_atual:NomeAntigo novo_username:NovoNome
-```
-
-## 🗄️ Estrutura do MongoDB
-
-O bot espera uma coleção `Users` com documentos no seguinte formato:
-
-```json
-{
-  "id": "123456",
-  "username": "NomeDoUsuário",
-  ...outros campos
-}
-```
-
-## ▶️ Executar o Bot
-
-```bash
-npm start
-```
-
-O bot se conectará ao MongoDB e ao Discord, registrando os slash commands automaticamente.
-
-## 📋 Requisitos
-
-- Node.js 16+
-- Conta Discord
-- Cluster MongoDB Atlas
-- Token do Bot Discord
-- URI de conexão MongoDB
-
-## ⚠️ Notas Importantes
-
-- O bot precisa de permissão para usar slash commands no servidor
-- Os dados são buscados e atualizados em tempo real no MongoDB
-- As respostas são ephemeral (visíveis apenas para quem executou o comando)
+- `POST /user/login` — login do jogador (retorna `photonJwt`)
+- `POST /photon/auth` — validação Photon (Custom Server auth)
+- `GET /photon/get` — retorna AppID criptografado
+- `GET /user/config`, `GET /shared/:version/:type` — config do jogo
+- `GET /health` — health check

@@ -171,4 +171,4 @@ class CryptoUtils {
   }
 }
 
-module.exports = CryptoUtils;
+module.exports = { CryptoUtils };
