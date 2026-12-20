@@ -41,6 +41,11 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  Console.log('HTTP', `${req.method} ${req.originalUrl} <- ${req.ip}`);
+  next();
+});
+
 app.get('/health', async (req, res) => {
   res.status(200).json({ status: 'ok', app: config.appName, version: config.version });
 });
