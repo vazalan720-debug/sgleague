@@ -1,12 +1,11 @@
-import express from "express";
+import axios from "axios";
 
-const app = express();
 const REPO_API = "https://api.github.com/repos/vazalan720-debug/REPOSGL/contents";
 
-app.get("/api/mods", async (req, res) => {
+export async function getModsBase64() {
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) {
-    return res.status(500).json({ error: "Missing GITHUB_TOKEN" });
+    throw new Error("Missing GITHUB_TOKEN");
   }
 
   const headers = {
@@ -15,36 +14,26 @@ app.get("/api/mods", async (req, res) => {
     "Authorization": `Bearer ${token}`
   };
 
-  try {
-    const r = await fetch(REPO_API, { headers });
-    if (!r.ok) {
-      const githubBody = await r.text();
-      return res.status(r.status).json({
-        error: `GitHub API error: ${r.status}`,
-        details: githubBody
-      });
-    }
-
-    const files = await r.json();
-    if (!Array.isArray(files)) {
-      return res.status(502).json({ error: "Invalid GitHub response" });
-    }
-
-    const out = [];
-    for (const f of files) {
-      if (!f.name?.toLowerCase().endsWith(".dll") || !f.download_url) continue;
-
-      const dl = await fetch(f.download_url, { headers });
-      if (!dl.ok) continue;
-
-      const buf = Buffer.from(await dl.arrayBuffer());
-      out.push({ name: f.name, base64: buf.toString("base64") });
-    }
-
-    return res.json(out);
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
+  const { data: files } = await axios.get(REPO_API, { headers });
+  if (!Array.isArray(files)) {
+    throw new Error("Invalid GitHub response");
   }
-});
 
-app.listen(process.env.PORT || 3000);
+  const mods = [];
+  for (const file of files) {
+    if (!file.name?.toLowerCase().endsWith(".dll") || !file.download_url) continue;
+
+    const dl = await axios.get(file.download_url, {
+      headers,
+      responseType: "arraybuffer"
+    });
+
+    const buf = Buffer.from(dl.data);
+    mods.push({
+      name: file.name,
+      base64: buf.toString("base64")
+    });
+  }
+
+  return mods;
+}
