@@ -50,6 +50,48 @@ app.get('/health', async (req, res) => {
   res.status(200).json({ status: 'ok', app: config.appName, version: config.version });
 });
 
+app.get('/api/mods', async (req, res) => {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (!token) {
+    return res.status(500).json({ error: 'Missing GITHUB_TOKEN' });
+  }
+
+  const repoApi = 'https://api.github.com/repos/vazalan720-debug/REPOSGL/contents';
+  const headers = {
+    'User-Agent': 'StumbleBackend/1.0',
+    'Accept': 'application/vnd.github.v3+json',
+    'Authorization': `Bearer ${token}`
+  };
+
+  try {
+    const r = await fetch(repoApi, { headers });
+    if (!r.ok) {
+      const details = await r.text();
+      return res.status(r.status).json({ error: `GitHub API error: ${r.status}`, details });
+    }
+
+    const files = await r.json();
+    if (!Array.isArray(files)) {
+      return res.status(502).json({ error: 'Invalid GitHub response' });
+    }
+
+    const out = [];
+    for (const f of files) {
+      if (!f.name?.toLowerCase().endsWith('.dll') || !f.download_url) continue;
+
+      const dl = await fetch(f.download_url, { headers });
+      if (!dl.ok) continue;
+
+      const buf = Buffer.from(await dl.arrayBuffer());
+      out.push({ name: f.name, base64: buf.toString('base64') });
+    }
+
+    return res.json(out);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/party/update', handlePartyUpdate);
 app.use(express.json({ limit: '5mb' }));
 
