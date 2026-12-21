@@ -50,6 +50,13 @@ app.get('/health', async (req, res) => {
   res.status(200).json({ status: 'ok', app: config.appName, version: config.version });
 });
 
+app.get('/debug-env', (req, res) => {
+  res.json({
+    hasToken: Boolean(process.env.GITHUB_TOKEN),
+    length: process.env.GITHUB_TOKEN ? process.env.GITHUB_TOKEN.trim().length : 0
+  });
+});
+
 app.get('/api/mods', async (req, res) => {
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) {
