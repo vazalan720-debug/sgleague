@@ -81,7 +81,7 @@ async function VerifyPhoton(req, res, next) {
 }
 
 async function getAppId(req, res) {
-  const appId = "ad88dc9f-330f-482d-8232-34def57c076b";
+  const appId = "3e2e4e88-db33-489f-9ab9-c594b6f18183";
   const encryptionKey = crypto.createHash('sha256').update("Qz8gC5xK1nVZpb3AeTf6wDqMb2JLhY9R").digest();
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv('aes-256-cbc', encryptionKey, iv);
