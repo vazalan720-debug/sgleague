@@ -2481,7 +2481,7 @@
       "RequiredShards": 0
     }
   ],
-  "BackendUrl": "https://api.stumblebeast.com",
+  "BackendUrl": "https://sgleague-production.up.railway.app",
   "BattlePass": {
     "PremiumCost": 1200,
     "TierCost": 30,
@@ -255642,14 +255642,14 @@
     "Version": 1
   },
   "Versions": {
-    "MinimumVersionToPlay": "0.64",
-    "AndroidLastVersionAvailable": "0.64",
-    "IOSLastVersionAvailable": "0.64",
-    "SteamLastVersionAvailable": "0.64",
-    "Max": "0.64",
-    "Min": "0.64",
-    "MaxIOS": "0.64",
-    "ConsoleMinimumVersionToPlay": "0.64"
+    "MinimumVersionToPlay": "0.56",
+    "AndroidLastVersionAvailable": "0.56",
+    "IOSLastVersionAvailable": "0.56",
+    "SteamLastVersionAvailable": "0.56",
+    "Max": "0.56",
+    "Min": "0.56",
+    "MaxIOS": "0.56",
+    "ConsoleMinimumVersionToPlay": "0.56"
   },
   "LocalNotifications": {
     "LUCKY_SPIN_AD_HAS_RECHARGED": true,
@@ -255794,14 +255794,14 @@
     },
     "PhotonAppIdMappers": [
       {
-        "AppId": "3e8a970f-12be-41fc-b8d0-93c657234f85",
+        "AppId": "3e2e4e88-db33-489f-9ab9-c594b6f18183",
         "Platforms": [
           "android",
           "ios",
           "steam",
           "web"
         ],
-        "MinVersion": "0.64",
+        "MinVersion": "0.56",
         "IntegerId": 1
       }
     ],

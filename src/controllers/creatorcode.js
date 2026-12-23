@@ -70,8 +70,7 @@ class CreatorCodeController {
 
       const foundUser = await UserModel.findByStumbleId(user.stumbleId);
       if (!foundUser || !foundUser.userProfile || !foundUser.userProfile.creatorCode || foundUser.userProfile.creatorCode.code === "NOSUPORT") {
-        Console.error('CreatorCode', 'No creator code found for user:', user.stumbleId);
-        return res.status(404).json({ message: 'nenhum creator code encontrado' });
+        return res.status(200).json({ code: "", expirationDate: null });
       }
 
       const { code, expirationDate } = foundUser.userProfile.creatorCode;

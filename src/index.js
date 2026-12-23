@@ -148,6 +148,8 @@ app.post('/photon/auth', VerifyPhoton);
 app.get('/photon/get', getAppId);
 app.get('/onlinecheck', OnlineCheck);
 app.get('/matchmaking/filter', MatchmakingController.getMatchmakingFilter);
+app.get('/collection-events/me', (req, res) => res.json({ collectionEvents: [], events: [], CollectionEvents: [], Events: [], gameEvents: [] }));
+app.get('/economy/offers/purchased/', (req, res) => res.json({ offers: [], Offers: [], purchasedOffers: [], PurchasedOffers: [], items: [], Items: [] }));
 app.post('/user/login', UserController.login);
 app.get('/user/config', sendShared);
 app.get('/usersettings', UserController.getSettings);
