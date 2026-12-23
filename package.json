@@ -5,6 +5,7 @@
   "description": "The Best Backend SG — Stumble Guys private server backend",
   "main": "src/index.js",
   "scripts": {
+    "build": "node -e \"console.log('build')\"",
     "start": "node src/index.js",
     "dev": "node src/index.js"
   },
