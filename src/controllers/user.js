@@ -5,7 +5,6 @@ const { Console } = require('../logger');
 const { CryptoUtils } = require('../utils/crypto');
 const { SharedData } = require('../data/shared');
 
-const PHOTON_STATIC_TOKEN = "guntBLFQHBxBEmMzhdVRxTbUscCtlgwsxNbfET5LSpOzG3ArvfIZUnb5IAHHEQCcKZbvlH9iVcsqJY2eQVoG6IYvauuFbGXEHsDW7jQGEoUGc0XJBEKrw3QirnSvI5bY";
 
 class UserController {
   static loginAttempts = new Map();
@@ -86,7 +85,7 @@ static async login(req, res) {
       }
 
       const token = CryptoUtils.SessionToken();
-      const photonJwt = PHOTON_STATIC_TOKEN;
+      const photonJwt = await generatePhotonJwt(user);
 
       user = await UserModel.update(user.stumbleId, { token, photonJwt });
 

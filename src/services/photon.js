@@ -25,7 +25,10 @@ function collectTokenCandidates(req) {
   const candidates = [];
   const push = (v) => { if (typeof v === 'string' && v.length > 10) candidates.push(v); };
 
-  push(req.headers.authorization);
+  const auth = req.headers.authorization;
+  if (typeof auth === 'string') {
+    push(auth.replace(/^Bearer\s+/i, ''));
+  }
   if (req.query && typeof req.query === 'object') {
     for (const v of Object.values(req.query)) push(v);
   }
@@ -81,7 +84,7 @@ async function VerifyPhoton(req, res, next) {
 }
 
 async function getAppId(req, res) {
-  const appId = "3e8a970f-12be-41fc-b8d0-93c657234f85";
+  const appId = "ad88dc9f-330f-482d-8232-34def57c076b";
   const encryptionKey = crypto.createHash('sha256').update("Qz8gC5xK1nVZpb3AeTf6wDqMb2JLhY9R").digest();
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv('aes-256-cbc', encryptionKey, iv);
