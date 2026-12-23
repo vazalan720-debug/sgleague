@@ -43,6 +43,9 @@ app.use((req, res, next) => {
 
 app.use((req, res, next) => {
   Console.log('HTTP', `${req.method} ${req.originalUrl} <- ${req.ip}`);
+  res.on('finish', () => {
+    Console.log('HTTP', `${req.method} ${req.originalUrl} -> ${res.statusCode}`);
+  });
   next();
 });
 
